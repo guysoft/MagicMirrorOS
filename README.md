@@ -2,15 +2,19 @@
 
 An out of the box [Raspberry Pi](http://www.raspberrypi.org/) Raspbian distro that lets you run [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) to make an interactive mirror.
 
-
 ## Requirements
-- 2A power supply
-- Pi 3, 4 & 5. The Raspberry Pi 0/1/2 is currently not supported, the Pi Zero2w might be working.
 
+- 2A power supply
+- Pi 3, 4 & 5. The Raspberry Pi 0/1/2 is currently not supported, the Pi Zero2w might be working. You need a Raspberry Pi which supports a 64-bit os.
 
 ## Installation
 
-Variants for 32-bit (`armhf` in image name) and 64-bit (`arm64` in image name) are available.
+We delivered 32-bit and 64-bit os variants until the end of 2026. Beginning with 2027 only the 64-bit os is provided. This is caused by
+
+- missing nodejs support for arm32
+- missing electron support for arm32
+
+For more infos you can look into this [Issue](https://github.com/MagicMirrorOrg/MagicMirror/issues/3796).
 
 ### Using Raspberry Pi Imager v2
 
@@ -18,11 +22,9 @@ The new Raspberry Pi Imager v2 does not allow customizations (User/Password/SSH/
 
 You find the content repository and a detailed description how to use it [here](https://gitlab.com/khassel/pi-imager).
 
-
 ### Using older versions of Raspberry Pi Imager or other SD-Card Writer
 
 Download the image file from [here](https://gitlab.com/khassel/magicmirroros/-/packages) and use the file with your Image Writer.
-
 
 ## Docker and MagicMirror² files
 
@@ -34,28 +36,23 @@ After the first start the docker images are pulled which takes some time, you ca
 
 You find the custom files (config/css/modules) of MagicMirror² in the directories under `/opt/mm/mounts/`
 
-
 ## Customization
 
 ### Rotating the output
 
 - Option 1
-
   - Edit the file `/opt/mm/run/.env` and add e.g. the following line `RANDR_PARAMS="--output HDMI-A-1 --transform 180"` to rotate the output by 180 degrees, or `RANDR_PARAMS="--output HDMI-A-1 --transform 90"` to rotate the output by 90 degrees, to see all possible options login to the container with `docker exec -it labwc bash` and then you can look at all the options available with `wlr-randr --help`. To get the parameter for `--output` you can call `wlr-randr`, you find the parameter in the first line (in this example `HDMI-A-1`).
   - Restart the docker container by executing `docker compose up` in directory `/opt/mm/run`.
 
   If you need to change the delay for the wlr-randr options to be applied, e.g. if the display is rotated when MagicMirror² is starting, it can result in a black screen. To avoid this, increase the delay (on slow systems e.g. pi < v4 you have to increase this up to 80s).
-
   - Edit the file `/opt/mm/run/.env` and add e.g. the following line `RANDR_DELAY=10s` to apply the wlr-randr options after 10 seconds, the default value is 5s.
   - Restart the docker container by executing `docker compose up` in directory `/opt/mm/run`.
 
 - Option 2
 
-  You can use css for rotating. Edit the file `/opt/mm/mounts/css/custom.css` and add the lines provided in [this forum post](https://forum.magicmirror.builders/topic/9707/save-performance-when-rotating-screen-e-g-on-raspberry-pi).
+  You can use css for rotating. Edit the file `/opt/mm/mounts/config/custom.css` and add the lines provided in [this forum post](https://forum.magicmirror.builders/topic/9707/save-performance-when-rotating-screen-e-g-on-raspberry-pi).
 
 ### Changing timezone
-
-The setup tries to set the timezone automatically, if you need to change your local timezone:
 
 - Find your timezone in the "TZ database name" column on [Wikipedia](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)
 - `nano /opt/mm/run/compose.yaml` and add:
@@ -66,7 +63,6 @@ The setup tries to set the timezone automatically, if you need to change your lo
   ```
 
 - Restart the docker container by executing `docker compose up` in directory `/opt/mm/run`.
-
 
 ## Developing
 
@@ -84,12 +80,10 @@ The setup tries to set the timezone automatically, if you need to change your lo
 MagicMirrorOS can be built using docker running either on an intel or RaspberryPi (supported ones listed).
 Build requires about 4.5 GB of free space available.
 
-MagicMirrorOS supports building variants, this setup contains 2 variants for the 2 architectures, `armhf` and `arm64`.
-
 You can build it assuming you already have docker and the docker compose plugin installed issuing the following commands:
 
 ```bash
-variant="armhf"
+variant="arm64"
 git clone https://github.com/guysoft/MagicMirrorOS.git
 cd MagicMirrorOS/src/image
 wget -c --trust-server-names 'https://downloads.raspberrypi.org/raspios_${variant}_latest'
