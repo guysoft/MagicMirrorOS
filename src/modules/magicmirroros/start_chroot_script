@@ -37,13 +37,11 @@ apt-get remove -y systemd-zram-generator
 apt-get clean
 rm -rf /var/lib/apt/lists/*
 
-echo "mm ALL=(ALL) NOPASSWD: /usr/sbin/iw wlan0 set power_save off" >> /etc/sudoers
-echo "mm ALL=(ALL) NOPASSWD: /usr/sbin/usermod -aG docker *" >> /etc/sudoers
-echo "mm ALL=(ALL) NOPASSWD: /usr/bin/docker *" >> /etc/sudoers
+sed -i 's/^%sudo[[:space:]]\+ALL=(ALL:ALL)[[:space:]]\+ALL$/%sudo\tALL=(ALL:ALL) NOPASSWD: ALL/' /etc/sudoers
+sed -i 's/^#EXTRA_GROUPS=.*/EXTRA_GROUPS="users docker"/' /etc/adduser.conf
+sed -i 's/^#ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
 
-usermod -aG docker "${BASE_USER}"
-
-chown "${BASE_USER}":"${BASE_USER}" /opt
+chown 1000:1000 /opt
 gitclone MM_REPO /opt/mm
 
 # Unpack root at the end, so files are modified before
